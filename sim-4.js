@@ -1,13 +1,15 @@
 const Sim4 = (() => {
   const K = 100;
-  const state = { harvest: 8, regen: 35, stock: 80, total: 0, history: new Array(80), timer: 0, running: true };
+  const state = { harvest: 8, regen: 35, stock: 80, total: 0, history: new Array(), timer: 0, running: true };
 
   function resetSim() {
     state.stock = 80;
     state.total = 0;
-    state.history = new Array(80);
+    state.history = new Array();
+    state.history.push(80);
     state.timer = 0;
   }
+  resetSim();
 
   function getControls(t) {
     return new Array(
@@ -92,29 +94,39 @@ const Sim4 = (() => {
     ctx.lineTo(w - padX, gBot);
     ctx.stroke();
 
-    ctx.fillStyle = state.stock > 35 ? "rgba(0, 202, 114, 0.16)" : "rgba(226, 68, 92, 0.16)";
-    ctx.beginPath();
-    ctx.moveTo(padX, gBot);
-    state.history.forEach((val, idx) => {
-      const px = padX + (idx / 39) * gW;
-      const py = gBot - (Math.min(K, val) / K) * gH;
-      ctx.lineTo(px, py);
-    });
-    const lastX = padX + ((state.history.length - 1) / 39) * gW;
-    ctx.lineTo(lastX, gBot);
-    ctx.closePath();
-    ctx.fill();
+    if (state.history.length > 1) {
+      ctx.fillStyle = state.stock > 35 ? "rgba(0, 202, 114, 0.16)" : "rgba(226, 68, 92, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(padX, gBot);
+      state.history.forEach((val, idx) => {
+        const px = padX + (idx / 39) * gW;
+        const py = gBot - (Math.min(K, val) / K) * gH;
+        ctx.lineTo(px, py);
+      });
+      const lastX = padX + ((state.history.length - 1) / 39) * gW;
+      ctx.lineTo(lastX, gBot);
+      ctx.closePath();
+      ctx.fill();
 
-    ctx.strokeStyle = state.stock > 35 ? "#00ca72" : "#e2445c";
-    ctx.lineWidth = 3.5;
+      ctx.strokeStyle = state.stock > 35 ? "#00ca72" : "#e2445c";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      state.history.forEach((val, idx) => {
+        const px = padX + (idx / 39) * gW;
+        const py = gBot - (Math.min(K, val) / K) * gH;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+
+    const lastIdx = state.history.length - 1;
+    const dotX = padX + (lastIdx / 39) * gW;
+    const dotY = gBot - (Math.min(K, state.history[lastIdx]) / K) * gH;
+    ctx.fillStyle = state.stock > 35 ? "#00ca72" : "#e2445c";
     ctx.beginPath();
-    state.history.forEach((val, idx) => {
-      const px = padX + (idx / 39) * gW;
-      const py = gBot - (Math.min(K, val) / K) * gH;
-      if (idx === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
+    ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.fillStyle = "#323338";
     ctx.font = "bold 13px sans-serif";
