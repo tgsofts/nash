@@ -4,7 +4,7 @@
     sim6: Sim6, sim7: Sim7, sim8: Sim8, sim9: Sim9, sim10: Sim10
   };
 
-  let currentLang = "en";
+  let currentLang = "he";
   let currentSimKey = "sim1";
   let lastFrame = performance.now();
 
